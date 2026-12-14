@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e6e69fe0772a9a8a26b0e919bfa548191fe8623d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
