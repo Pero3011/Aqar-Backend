@@ -5,13 +5,13 @@ namespace Aqar.API.Models;
 public class Favorite
 {
     [Key]
-    public int FavoriteId { get; set; }
+    public Guid FavoriteId { get; set; }
 
     [Required]
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     [Required]
-    public int PropertyId { get; set; }
+    public Guid PropertyId { get; set; }
 
     public DateTime SavedAt { get; set; } = DateTime.UtcNow;
 

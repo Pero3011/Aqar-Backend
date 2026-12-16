@@ -24,20 +24,18 @@ namespace Aqar.API.Migrations
 
             modelBuilder.Entity("Aqar.API.Models.Favorite", b =>
                 {
-                    b.Property<int>("FavoriteId")
+                    b.Property<Guid>("FavoriteId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("uuid");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("FavoriteId"));
-
-                    b.Property<int>("PropertyId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("SavedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("FavoriteId");
 
@@ -51,11 +49,9 @@ namespace Aqar.API.Migrations
 
             modelBuilder.Entity("Aqar.API.Models.Property", b =>
                 {
-                    b.Property<int>("PropertyId")
+                    b.Property<Guid>("PropertyId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PropertyId"));
+                        .HasColumnType("uuid");
 
                     b.Property<double>("AreaSqm")
                         .HasColumnType("double precision");
@@ -111,14 +107,12 @@ namespace Aqar.API.Migrations
 
             modelBuilder.Entity("Aqar.API.Models.Review", b =>
                 {
-                    b.Property<int>("ReviewId")
+                    b.Property<Guid>("ReviewId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("uuid");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ReviewId"));
-
-                    b.Property<int>("ClientId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
                         .HasColumnType("text");
@@ -126,8 +120,8 @@ namespace Aqar.API.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("PropertyId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Rating")
                         .HasColumnType("integer");
@@ -146,11 +140,9 @@ namespace Aqar.API.Migrations
 
             modelBuilder.Entity("Aqar.API.Models.User", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<Guid>("UserId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("UserId"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -184,18 +176,16 @@ namespace Aqar.API.Migrations
 
             modelBuilder.Entity("Aqar.API.Models.ViewingAppointment", b =>
                 {
-                    b.Property<int>("AppointmentId")
+                    b.Property<Guid>("AppointmentId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AppointmentId"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("AppointmentStatus")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ClientId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -207,8 +197,8 @@ namespace Aqar.API.Migrations
                     b.Property<DateOnly>("PreferredDate")
                         .HasColumnType("date");
 
-                    b.Property<int>("PropertyId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("TimeSlot")
                         .HasMaxLength(50)

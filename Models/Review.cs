@@ -5,13 +5,13 @@ namespace Aqar.API.Models;
 public class Review
 {
     [Key]
-    public int ReviewId { get; set; }
+    public Guid ReviewId { get; set; }
 
     [Required]
-    public int ClientId { get; set; }
+    public Guid ClientId { get; set; }
 
     [Required]
-    public int PropertyId { get; set; }
+    public Guid PropertyId { get; set; }
 
     [Required]
     public int Rating { get; set; }

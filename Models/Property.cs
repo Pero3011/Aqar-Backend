@@ -6,7 +6,7 @@ namespace Aqar.API.Models;
 public class Property
 {
     [Key]
-    public int PropertyId { get; set; }
+    public Guid PropertyId { get; set; }
 
     [Required]
     public required string Title { get; set; }

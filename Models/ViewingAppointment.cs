@@ -7,13 +7,13 @@ namespace Aqar.API.Models;
 public class ViewingAppointment
 {
     [Key]
-    public int AppointmentId { get; set; }
+    public Guid AppointmentId { get; set; }
 
     [Required]
-    public int ClientId { get; set; }
+    public Guid ClientId { get; set; }
 
     [Required]
-    public int PropertyId { get; set; }
+    public Guid PropertyId { get; set; }
 
     [Required]
     public DateOnly PreferredDate { get; set; }

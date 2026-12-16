@@ -1,8 +1,8 @@
 {
   "ExpandedNodes": [
     "",
-    "\\Models"
+    "\\Controllers"
   ],
-  "SelectedNode": "\\Models\\AqarDbContext.cs",
+  "SelectedNode": "\\Controllers\\AuthController.cs",
   "PreviewInSolutionExplorer": false
 }
