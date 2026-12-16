@@ -124,3 +124,11 @@ C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\tr\Microsoft.Code
 C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net10.0\Aqar.API.sourcelink.json
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll

@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("2479eeb8-9dc9-43f7-ad9c-82473bdd2023")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e6e69fe0772a9a8a26b0e919bfa548191fe8623d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ded29662ca0f4c64e36ca5dd001aa2987fd0dfe0")]
 [assembly: System.Reflection.AssemblyProductAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
