@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6d94a906bc063b24dc8b835acf7b4af0fb23c9b9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+82bf6390e400e720217bafb405a8b919436008c2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Aqar.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,5 +1,6 @@
 using Aqar.API.DTOs;
 using Aqar.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aqar.API.Controllers
@@ -15,6 +16,7 @@ namespace Aqar.API.Controllers
             _authService = authService;
         }
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
         {
@@ -29,6 +31,7 @@ namespace Aqar.API.Controllers
             return CreatedAtAction(nameof(Register), new { id = result.Data!.UserId }, result.Data);
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
         {

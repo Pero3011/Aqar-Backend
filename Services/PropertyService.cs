@@ -8,6 +8,7 @@ namespace Aqar.API.Services
     public interface IPropertyService
     {
         Task<PropertyResult> AddPropertyAsync(AddPropertyRequest request);
+        Task<List<PropertyResponse>> GetPropertiesAsync();
     }
 
     public class PropertyService : IPropertyService
@@ -44,8 +45,27 @@ namespace Aqar.API.Services
             _context.Properties.Add(property);
             await _context.SaveChangesAsync();
 
-            var response = new PropertyResponse(property.PropertyId, property.Title);
+            var response = new PropertyResponse(property.PropertyId, property.Title,property.Description,property.City,property.Neighborhood,property.MonthlyPrice,property.Bedrooms, property.AreaSqm,property.ImgUrl,property.PropertyStatus);
             return PropertyResult.Success(response);
+        }
+
+        public async Task<List<PropertyResponse>> GetPropertiesAsync()
+        {
+            var properties = await _context.Properties
+                .Select(p => new PropertyResponse(
+                    p.PropertyId,
+                    p.Title,
+                    p.Description,
+                    p.City,
+                    p.Neighborhood,
+                    p.MonthlyPrice,
+                    p.Bedrooms,
+                    p.AreaSqm,
+                    p.ImgUrl,
+                    p.PropertyStatus))
+                .ToListAsync();
+
+            return properties;
         }
     }
 }

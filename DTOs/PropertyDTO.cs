@@ -19,13 +19,22 @@ namespace Aqar.API.DTOs
 
     public record PropertyResponse(
         [Required] Guid PropertyId,
-        [Required, MaxLength(150)] string Title
+        [Required, MaxLength(150)] string Title,
+        [Required] string Description,
+        [Required, MaxLength(100)] string City,
+        [Required, MaxLength(100)] string Neighborhood,
+        [Required] decimal MonthlyPrice,
+        [Required] int Bedrooms,
+        [Required, Range(0.1, double.MaxValue, ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
+        [Required] string ImgUrl,
+        PropertyStatus PropertyStatus
     );
 
     public enum PropertyErrorType
     {
         Conflict,
-        Unauthorized
+        Unauthorized,
+        Not_Found
     }
 
     public record PropertyResult(
