@@ -6,6 +6,9 @@ using System.Text;
 using Aqar.API.Models;
 using Microsoft.AspNetCore.Identity;
 using Aqar.API.Services;
+using Aqar.API.Enums;
+using Microsoft.AspNetCore.Authorization;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +19,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPropertyService, PropertyService>();
 
 // Database configuration
 var connectionString = builder.Configuration
@@ -68,7 +72,20 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // Secure everything by default; opt out with [AllowAnonymous]
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    // Optional: group roles into readable policies
+    options.AddPolicy("RequireClient", policy =>
+        policy.RequireRole(UserRole.Client.ToString()));
+
+    options.AddPolicy("RequireAdmin", policy =>
+        policy.RequireRole(UserRole.Admin.ToString()));
+});
 
 var app = builder.Build();
 

@@ -91,7 +91,7 @@ namespace Aqar.API.Services
             var token = _tokenService.CreateToken(user);
             var response = new AuthResponse(user.UserId, user.FullName, user.Email);
 
-            return AuthResult.Success(response,token);
+            return AuthResult.Success(response, token);
         }
     }
 }
