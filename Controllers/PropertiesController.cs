@@ -1,6 +1,7 @@
 using Aqar.API.DTOs;
 using Aqar.API.Services;
 using Microsoft.AspNetCore.Mvc;
+using static Aqar.API.DTOs.PropertyResult;
 
 namespace Aqar.API.Controllers
 {

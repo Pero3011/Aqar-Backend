@@ -26,7 +26,8 @@ namespace Aqar.API.DTOs
         [Required] int Bedrooms,
         [Required, Range(0.1, double.MaxValue, ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
         [Required] string ImgUrl,
-        PropertyStatus PropertyStatus
+        PropertyStatus PropertyStatus,
+        DateTime CreatedAt
     );
 
     public enum PropertyErrorType
