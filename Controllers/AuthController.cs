@@ -1,6 +1,7 @@
+using Microsoft.AspNetCore.Mvc;
 using Aqar.API.DTOs;
 using Aqar.API.Services;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Aqar.API.Controllers
 {
@@ -15,6 +16,7 @@ namespace Aqar.API.Controllers
             _authService = authService;
         }
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
         {
@@ -29,6 +31,7 @@ namespace Aqar.API.Controllers
             return CreatedAtAction(nameof(Register), new { id = result.Data!.UserId }, result.Data);
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
         {
@@ -61,7 +64,7 @@ namespace Aqar.API.Controllers
             Response.Cookies.Append("access_token", token, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,                        
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddHours(2)
             });
