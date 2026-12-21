@@ -1,6 +1,7 @@
 using Aqar.API.Data;
 using Aqar.API.DTOs;
 using Aqar.API.Models;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Aqar.API.Services
@@ -9,6 +10,7 @@ namespace Aqar.API.Services
     {
         Task<PropertyResult> AddPropertyAsync(AddPropertyRequest request);
         Task<List<PropertyResponse>> GetPropertiesAsync();
+        // Task<List<PropertyResponse>> GetAllAsync(PropertyFilter filter);
     }
 
     public class PropertyService : IPropertyService

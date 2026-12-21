@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Aqar.API.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace Aqar.API.DTOs
 {
@@ -50,5 +49,15 @@ namespace Aqar.API.DTOs
 
         public static PropertyResult Failure(string message, PropertyErrorType type) =>
             new(false, ErrorMessage: message, ErrorType: type);
+
+        // What the website can ask for. Everything is optional.
+        public class PropertyFilter
+        {
+            public string? City { get; set; }
+            public decimal? MinPrice { get; set; }
+            public decimal? MaxPrice { get; set; }
+            public int? Bedrooms { get; set; }
+            public string? Sort { get; set; }
+        }
     }
 }
