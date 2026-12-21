@@ -1,0 +1,45 @@
+using System.ComponentModel.DataAnnotations;
+using Aqar.API.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace Aqar.API.DTOs
+{
+    public record AddPropertyRequest
+    (
+        [Required, MaxLength(150)] string Title,
+        [Required] string Description,
+        [Required, MaxLength(100)] string City,
+        [Required, MaxLength(100)] string Neighborhood,
+        [Required] decimal MonthlyPrice,
+        [Required] int Bedrooms,
+        [Required, Range(0.1,double.MaxValue,ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
+        [Required] string ImgUrl,
+        PropertyStatus PropertyStatus
+    );
+
+    public record PropertyResponse(
+        [Required] Guid PropertyId,
+        [Required, MaxLength(150)] string Title
+    );
+
+    public enum PropertyErrorType
+    {
+        Conflict,
+        Unauthorized
+    }
+
+    public record PropertyResult(
+        bool IsSuccess,
+        PropertyResponse? Data = null,
+        string? Token = null,
+        string? ErrorMessage = null,
+        PropertyErrorType? ErrorType = null
+        )
+    {
+        public static PropertyResult Success(PropertyResponse data) =>
+            new(true, Data: data);
+
+        public static PropertyResult Failure(string message, PropertyErrorType type) =>
+            new(false, ErrorMessage: message, ErrorType: type);
+    }
+}
