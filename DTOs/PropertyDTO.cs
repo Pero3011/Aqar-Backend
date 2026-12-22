@@ -13,7 +13,10 @@ namespace Aqar.API.DTOs
         [Required] int Bedrooms,
         [Required, Range(0.1,double.MaxValue,ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
         [Required] string ImgUrl,
-        [Required, EnumDataType(typeof(PropertyStatus))] PropertyStatus PropertyStatus
+        [Required, EnumDataType(typeof(PropertyStatus))] PropertyStatus PropertyStatus,
+        List<string>? GalleryImages = null,
+        string? TourPanoramaUrl = null,
+        string? TourPanoramaAlt = null
     );
 
     public record PropertyResponse(
@@ -28,6 +31,28 @@ namespace Aqar.API.DTOs
         [Required] string ImgUrl,
         PropertyStatus PropertyStatus,
         DateTime CreatedAt
+    );
+
+    public record PropertyDetailsResponse(
+        Guid PropertyId,
+        string Title,
+        string Description,
+        string City,
+        string Neighborhood,
+        decimal MonthlyPrice,
+        int Bedrooms,
+        double AreaSqm,
+        string ImgUrl,
+        List<string> GalleryImages,
+        string? TourPanoramaUrl,
+        string? TourPanoramaAlt,
+        PropertyStatus PropertyStatus,
+        DateTime CreatedAt,
+        double AverageRating,
+        int ReviewCount,
+        bool IsFavorite,
+        bool HasPendingAppointment,
+        bool HasConfirmedAppointment
     );
 
     public enum PropertyErrorType

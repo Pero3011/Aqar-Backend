@@ -18,6 +18,15 @@ namespace Aqar.API.Controllers
             _appointmentService = appointmentService;
         }
 
+        // GET /api/appointments/property/{propertyId}/booked-slots?date=2026-12-25
+        [AllowAnonymous]
+        [HttpGet("property/{propertyId:guid}/booked-slots")]
+        public async Task<ActionResult<List<string>>> GetBookedSlots(Guid propertyId, [FromQuery] DateOnly date)
+        {
+            var slots = await _appointmentService.GetBookedSlotsAsync(propertyId, date);
+            return Ok(slots);
+        }
+
         // POST /api/appointments
         [HttpPost]
         public async Task<IActionResult> Book(BookAppointmentRequest request)

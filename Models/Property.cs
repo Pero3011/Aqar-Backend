@@ -32,6 +32,12 @@ public class Property
     [Required]
     public required string ImgUrl { get; set; }
 
+    public List<string> GalleryImages { get; set; } = new();
+
+    public string? TourPanoramaUrl { get; set; }
+
+    public string? TourPanoramaAlt { get; set; }
+
     [Required]
     public PropertyStatus PropertyStatus { get; set; }
 

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Aqar.API.DTOs;
 using Aqar.API.Services;
@@ -41,6 +42,28 @@ namespace Aqar.API.Controllers
             var properties = await _propertyService.GetPropertiesAsync(filter);
             if (properties.Count() == 0)
                 return NotFound("No Properties Found.");
+            return Ok(properties);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<PropertyDetailsResponse>> GetPropertyById(Guid id)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid? userId = Guid.TryParse(userIdClaim, out var parsed) ? parsed : null;
+
+            var property = await _propertyService.GetPropertyByIdAsync(id, userId);
+            if (property == null)
+                return NotFound(new { message = "Property not found." });
+
+            return Ok(property);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id:guid}/similar")]
+        public async Task<ActionResult<List<PropertyResponse>>> GetSimilarProperties(Guid id)
+        {
+            var properties = await _propertyService.GetSimilarPropertiesAsync(id);
             return Ok(properties);
         }
 

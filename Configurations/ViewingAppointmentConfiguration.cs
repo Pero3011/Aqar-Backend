@@ -36,5 +36,9 @@ public class ViewingAppointmentConfiguration
             .WithMany(p => p.Appointments)
             .HasForeignKey(a => a.PropertyId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(a => new { a.PropertyId, a.PreferredDate, a.TimeSlot })
+            .IsUnique()
+            .HasFilter("\"AppointmentStatus\" IN ('Pending', 'Confirmed') AND \"TimeSlot\" IS NOT NULL");
     }
 }

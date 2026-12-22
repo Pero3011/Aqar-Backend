@@ -38,6 +38,14 @@ public class PropertyConfiguration : IEntityTypeConfiguration<Property>
         builder.Property(p => p.ImgUrl)
             .IsRequired();
 
+        builder.Property(p => p.GalleryImages)
+            .IsRequired();
+
+        builder.Property(p => p.TourPanoramaUrl);
+
+        builder.Property(p => p.TourPanoramaAlt)
+            .HasMaxLength(200);
+
         builder.Property(p => p.PropertyStatus)
             .HasConversion<string>()
             .IsRequired();
