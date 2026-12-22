@@ -35,10 +35,9 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 
-
-
 builder.Services.AddScoped<IInvService, InvService>();
 
+builder.Services.AddScoped<IVReqService, VReqService>();
 // Database configuration
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
