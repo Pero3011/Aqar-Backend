@@ -16,7 +16,8 @@ namespace Aqar.API.DTOs
     public record AuthResponse(
         Guid UserId,
         string FullName,
-        string Email
+        string Email,
+        string Role
     );
 
     public enum AuthErrorType

@@ -57,6 +57,31 @@ namespace Aqar.API.DTOs
         [MaxLength(500)] string? Notes
     );
 
+    // Admin requests table row (client + property details for dispatching)
+    public record AdminAppointmentResponse(
+        Guid Id,
+        string Status,
+        DateOnly PreferredDate,
+        string? TimeSlot,
+        string? Notes,
+        DateTime CreatedAt,
+        Guid ClientId,
+        string ClientName,
+        string ClientEmail,
+        string? ClientPhone,
+        Guid PropertyId,
+        string PropertyTitle,
+        string PropertyNeighborhood,
+        string PropertyCity,
+        decimal PropertyMonthlyPrice,
+        string PropertyImgUrl
+    );
+
+    // Admin status update (Pending -> Confirmed / Cancelled)
+    public record UpdateAppointmentStatusRequest(
+        [Required] string Status
+    );
+
     // One page of cards, plus the total for "Showing 1 - 6 of 8"
     public record AppointmentsPage(
         List<AppointmentResponse> Items,

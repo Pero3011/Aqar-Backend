@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Aqar.API.DTOs;
 using Aqar.API.Services;
@@ -46,6 +47,23 @@ namespace Aqar.API.Controllers
 
             SetTokenCookie(result.Token!);
             return Ok(result.Data);
+        }
+
+        [HttpGet("me")]
+        public ActionResult<AuthResponse> Me()
+        {
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var email = User.FindFirstValue(ClaimTypes.Email);
+            var name = User.FindFirstValue(ClaimTypes.Name);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+
+            if (userIdValue is null || email is null || name is null || role is null ||
+                !Guid.TryParse(userIdValue, out var userId))
+            {
+                return Unauthorized(new { message = "Not authenticated." });
+            }
+
+            return Ok(new AuthResponse(userId, name, email, role));
         }
 
         [HttpPost("logout")]

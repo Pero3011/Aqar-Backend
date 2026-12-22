@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Aqar.API.DTOs;
+using Aqar.API.Enums;
 using Aqar.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -92,6 +93,35 @@ namespace Aqar.API.Controllers
             }
 
             return Ok(new { message = "Notes updated." });
+        }
+
+        // GET /api/appointments/admin
+        [Authorize(Policy = "RequireAdmin")]
+        [HttpGet("admin")]
+        public async Task<ActionResult<List<AdminAppointmentResponse>>> GetAllForAdmin()
+        {
+            var items = await _appointmentService.GetAllForAdminAsync();
+            return Ok(items);
+        }
+
+        // PUT /api/appointments/{id}/status
+        [Authorize(Policy = "RequireAdmin")]
+        [HttpPut("{id:guid}/status")]
+        public async Task<IActionResult> UpdateStatusAsAdmin(Guid id, UpdateAppointmentStatusRequest request)
+        {
+            if (!Enum.TryParse<AppointmentStatus>(request.Status, true, out var newStatus)
+                || (newStatus != AppointmentStatus.Confirmed && newStatus != AppointmentStatus.Cancelled))
+            {
+                return BadRequest(new { message = "Status must be Confirmed or Cancelled." });
+            }
+
+            var error = await _appointmentService.UpdateStatusAsAdminAsync(id, newStatus);
+            if (error != null)
+            {
+                return BadRequest(new { message = error });
+            }
+
+            return Ok(new { message = "Appointment status updated." });
         }
     }
 }

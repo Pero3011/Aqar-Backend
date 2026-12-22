@@ -23,6 +23,10 @@ namespace Aqar.API.Services
 
         // Returns time slots already taken (Pending or Confirmed) for a property on a given date
         Task<List<string>> GetBookedSlotsAsync(Guid propertyId, DateOnly date);
+
+        // Admin-wide requests list and status dispatch
+        Task<List<AdminAppointmentResponse>> GetAllForAdminAsync();
+        Task<string?> UpdateStatusAsAdminAsync(Guid appointmentId, AppointmentStatus newStatus);
     }
 
     public class AppointmentService : IAppointmentService
@@ -266,6 +270,56 @@ namespace Aqar.API.Services
             }
 
             appointment.Notes = notes;
+            await _context.SaveChangesAsync();
+
+            return null;
+        }
+
+        public async Task<List<AdminAppointmentResponse>> GetAllForAdminAsync()
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new AdminAppointmentResponse(
+                    a.AppointmentId,
+                    a.AppointmentStatus.ToString(),
+                    a.PreferredDate,
+                    a.TimeSlot,
+                    a.Notes,
+                    a.CreatedAt,
+                    a.ClientId,
+                    a.Client.FullName,
+                    a.Client.Email,
+                    a.Client.PhoneNumber,
+                    a.PropertyId,
+                    a.Property.Title,
+                    a.Property.Neighborhood,
+                    a.Property.City,
+                    a.Property.MonthlyPrice,
+                    a.Property.ImgUrl))
+                .ToListAsync();
+        }
+
+        public async Task<string?> UpdateStatusAsAdminAsync(Guid appointmentId, AppointmentStatus newStatus)
+        {
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
+
+            if (appointment == null)
+                return "Appointment not found.";
+
+            if (appointment.AppointmentStatus == AppointmentStatus.Cancelled)
+                return "Cancelled appointments cannot be changed.";
+
+            if (appointment.AppointmentStatus == newStatus)
+                return null;
+
+            if (appointment.AppointmentStatus == AppointmentStatus.Confirmed
+                && newStatus == AppointmentStatus.Pending)
+                return "Confirmed appointments cannot be reverted to pending.";
+
+            // Cancelling a confirmed slot frees it immediately for other clients.
+            appointment.AppointmentStatus = newStatus;
             await _context.SaveChangesAsync();
 
             return null;

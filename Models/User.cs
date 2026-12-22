@@ -17,6 +17,12 @@ public class User
     [Required]
     public required string PasswordHash { get; set; }
 
+    public string? PhoneNumber { get; set; }
+
+    public string? Location { get; set; }
+
+    public string? PreferredContactMethod { get; set; } = "Email Only";
+
     [Required]
     public UserRole Role { get; set; } = UserRole.Client;
 

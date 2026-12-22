@@ -12,10 +12,55 @@ namespace Aqar.API.Controllers
     public class PropertyController : ControllerBase
     {
         private readonly IPropertyService _propertyService;
+        private readonly IWebHostEnvironment _env;
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"
+        };
+        private const long MaxImageBytes = 10 * 1024 * 1024;
 
-        public PropertyController(IPropertyService service)
+        public PropertyController(IPropertyService service, IWebHostEnvironment env)
         {
             _propertyService = service;
+            _env = env;
+        }
+
+        [Authorize(Policy = "RequireAdmin")]
+        [HttpPost("upload-image")]
+        public async Task<ActionResult<object>> UploadImage(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "Please select an image file." });
+
+            if (file.Length > MaxImageBytes)
+                return BadRequest(new { message = "Image size must not exceed 10 MB." });
+
+            var extension = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(extension) || !AllowedExtensions.Contains(extension))
+                return BadRequest(new { message = "Unsupported image format. Allowed: jpg, jpeg, png, webp, gif, svg." });
+
+            if (string.IsNullOrWhiteSpace(file.ContentType) ||
+                !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { message = "Invalid image content type." });
+            }
+
+            var webRoot = string.IsNullOrWhiteSpace(_env.WebRootPath)
+                ? Path.Combine(_env.ContentRootPath, "wwwroot")
+                : _env.WebRootPath;
+
+            var uploadsDir = Path.Combine(webRoot, "uploads", "properties");
+            Directory.CreateDirectory(uploadsDir);
+
+            var fileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+            var filePath = Path.Combine(uploadsDir, fileName);
+
+            await using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return Ok(new { url = $"/uploads/properties/{fileName}" });
         }
 
         [Authorize(Policy = "RequireAdmin")]

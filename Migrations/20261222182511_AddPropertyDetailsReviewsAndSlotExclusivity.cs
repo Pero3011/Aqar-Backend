@@ -23,7 +23,8 @@ namespace Aqar.API.Migrations
                 name: "GalleryImages",
                 table: "Properties",
                 type: "text[]",
-                nullable: false);
+                nullable: false,
+                defaultValueSql: "'{}'::text[]");
 
             migrationBuilder.AddColumn<string>(
                 name: "TourPanoramaAlt",

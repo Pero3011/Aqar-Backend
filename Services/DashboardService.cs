@@ -247,12 +247,14 @@ namespace Aqar.API.Services
             );
 
             // 4. Territory Spread (Top 5)
-            var topTerritories = await _context.Properties
-                .GroupBy(p => p.City) // or District/Territory column
-                .Select(g => new TerritorySpreadItemDto(g.Key, g.Count()))
+            var topTerritories = (await _context.Properties
+                .GroupBy(p => p.City)
+                .Select(g => new { Territory = g.Key, PropertyCount = g.Count() })
                 .OrderByDescending(x => x.PropertyCount)
                 .Take(5)
-                .ToListAsync(ct);
+                .ToListAsync(ct))
+                .Select(x => new TerritorySpreadItemDto(x.Territory, x.PropertyCount))
+                .ToList();
 
             var highestDemandNote = topTerritories.FirstOrDefault() is { } top
                 ? $"Highest demand volume: {top.Territory}"

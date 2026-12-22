@@ -55,7 +55,7 @@ namespace Aqar.API.Services
             await _context.SaveChangesAsync();
 
             var token = _tokenService.CreateToken(user);
-            var response = new AuthResponse(user.UserId, user.FullName, user.Email);
+            var response = new AuthResponse(user.UserId, user.FullName, user.Email, user.Role.ToString());
 
             return AuthResult.Success(response, token);
         }
@@ -90,7 +90,7 @@ namespace Aqar.API.Services
             }
 
             var token = _tokenService.CreateToken(user);
-            var response = new AuthResponse(user.UserId, user.FullName, user.Email);
+            var response = new AuthResponse(user.UserId, user.FullName, user.Email, user.Role.ToString());
 
             return AuthResult.Success(response, token);
         }

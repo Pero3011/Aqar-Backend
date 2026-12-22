@@ -47,6 +47,18 @@ public class ProfileController : ControllerBase
         return Ok(profile);
     }
 
+    // PUT api/profile/password
+    [HttpPut("password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest model)
+    {
+        var (succeeded, error) = await _profileService.ChangePasswordAsync(GetUserId(), model);
+
+        if (!succeeded)
+            return BadRequest(new { message = error ?? "Could not change password." });
+
+        return Ok(new { message = "Password updated successfully." });
+    }
+
     // رقم اليوزر بييجي من التوكن مش من الريكوست
     private Guid GetUserId()
     {
