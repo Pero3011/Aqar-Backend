@@ -52,6 +52,11 @@ namespace Aqar.API.DTOs
         string PropertyImgUrl
     );
 
+    // What the client sends from "Edit Request Notes"
+    public record UpdateNotesRequest(
+        [MaxLength(500)] string? Notes
+    );
+
     // One page of cards, plus the total for "Showing 1 - 6 of 8"
     public record AppointmentsPage(
         List<AppointmentResponse> Items,
@@ -59,4 +64,4 @@ namespace Aqar.API.DTOs
         int Page,
         int PageSize
     );
-}
+}
