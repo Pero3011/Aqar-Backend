@@ -1,8 +1,0 @@
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.csproj.AssemblyReference.cache
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\rpswa.dswa.cache.json
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.AssemblyInfoInputs.cache
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.AssemblyInfo.cs
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.csproj.CoreCompileInputs.cache
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.MvcApplicationPartsAssemblyInfo.cs
-C:\Users\pierr\Desktop\Aqar\Backend\Aqar.API\obj\Debug\net9.0\Aqar.API.MvcApplicationPartsAssemblyInfo.cache
