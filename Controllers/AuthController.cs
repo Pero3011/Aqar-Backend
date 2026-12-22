@@ -2,6 +2,7 @@ using Aqar.API.DTOs;
 using Aqar.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Aqar.API.Controllers
 {
