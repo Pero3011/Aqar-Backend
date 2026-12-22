@@ -24,7 +24,11 @@ namespace Aqar.API.Controllers
             var result = await _propertyService.AddPropertyAsync(request);
 
             if (!result.IsSuccess)
-                return Conflict(new { message = result.ErrorMessage });
+            {
+                return result.ErrorType == PropertyErrorType.BadRequest
+                    ? BadRequest(new { message = result.ErrorMessage })
+                    : Conflict(new { message = result.ErrorMessage });
+            }
 
 
             return CreatedAtAction(nameof(addProperty), new { id = result.Data!.PropertyId }, result.Data);

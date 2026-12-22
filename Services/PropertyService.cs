@@ -25,9 +25,12 @@ namespace Aqar.API.Services
 
         public async Task<PropertyResult> AddPropertyAsync(AddPropertyRequest request)
         {
+            if (!Enum.IsDefined(request.PropertyStatus))
+                return Failure("Invalid property status. Allowed values are: Available, Rented.", PropertyErrorType.BadRequest);
+
             var titleExists = await _context.Properties.AnyAsync(p => p.Title == request.Title);
             if (titleExists)
-                return PropertyResult.Failure("Title already exist", PropertyErrorType.Conflict);
+                return Failure("Title already exist", PropertyErrorType.Conflict);
 
             var property = new Property
             {
@@ -48,7 +51,7 @@ namespace Aqar.API.Services
             await _context.SaveChangesAsync();
 
             var response = new PropertyResponse(property.PropertyId, property.Title,property.Description,property.City,property.Neighborhood,property.MonthlyPrice,property.Bedrooms, property.AreaSqm,property.ImgUrl,property.PropertyStatus,property.CreatedAt);
-            return PropertyResult.Success(response);
+            return Success(response);
         }
 
         public async Task<List<PropertyResponse>> GetPropertiesAsync(PropertyFilter filter)

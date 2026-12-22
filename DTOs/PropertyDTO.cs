@@ -13,7 +13,7 @@ namespace Aqar.API.DTOs
         [Required] int Bedrooms,
         [Required, Range(0.1,double.MaxValue,ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
         [Required] string ImgUrl,
-        PropertyStatus PropertyStatus
+        [Required, EnumDataType(typeof(PropertyStatus))] PropertyStatus PropertyStatus
     );
 
     public record PropertyResponse(
@@ -34,7 +34,8 @@ namespace Aqar.API.DTOs
     {
         Conflict,
         Unauthorized,
-        Not_Found
+        Not_Found,
+        BadRequest
     }
 
     public record PropertyResult(
