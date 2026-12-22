@@ -34,5 +34,8 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
             .WithMany(p => p.Reviews)
             .HasForeignKey(r => r.PropertyId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(r => new { r.ClientId, r.PropertyId })
+            .IsUnique();
     }
 }

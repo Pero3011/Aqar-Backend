@@ -20,10 +20,21 @@ namespace Aqar.API.Services
         // Both return null when it worked, or an error message when it didn't
         Task<string?> CancelAsync(Guid userId, Guid appointmentId);
         Task<string?> UpdateNotesAsync(Guid userId, Guid appointmentId, string? notes);
+
+        // Returns time slots already taken (Pending or Confirmed) for a property on a given date
+        Task<List<string>> GetBookedSlotsAsync(Guid propertyId, DateOnly date);
     }
 
     public class AppointmentService : IAppointmentService
     {
+        private static readonly HashSet<string> AllowedTimeSlots = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "10:00 AM",
+            "12:30 PM",
+            "3:00 PM",
+            "4:30 PM"
+        };
+
         private readonly AqarDbContext _context;
 
         public AppointmentService(AqarDbContext context)
@@ -35,12 +46,21 @@ namespace Aqar.API.Services
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-            // 1. The property must exist
-            var propertyExists = await _context.Properties
-                .AnyAsync(p => p.PropertyId == request.PropertyId);
-            if (!propertyExists)
+            // 1. The property must exist and be available
+            var property = await _context.Properties
+                .AsNoTracking()
+                .Where(p => p.PropertyId == request.PropertyId)
+                .Select(p => new { p.PropertyStatus })
+                .FirstOrDefaultAsync();
+
+            if (property == null)
             {
                 return "Property not found.";
+            }
+
+            if (property.PropertyStatus != PropertyStatus.Available)
+            {
+                return "This property is currently not available for viewing.";
             }
 
             // 2. The date can't be in the past
@@ -49,7 +69,14 @@ namespace Aqar.API.Services
                 return "You can't book a date in the past.";
             }
 
-            // 3. No second pending booking for the same property
+            // 3. A valid time slot is required
+            var normalizedSlot = request.TimeSlot?.Trim();
+            if (string.IsNullOrEmpty(normalizedSlot) || !AllowedTimeSlots.TryGetValue(normalizedSlot, out var canonicalSlot))
+            {
+                return "Please select a valid time slot (10:00 AM, 12:30 PM, 3:00 PM, or 4:30 PM).";
+            }
+
+            // 4. No second pending booking for the same property by this client
             var alreadyPending = await _context.Appointments
                 .AnyAsync(a => a.ClientId == userId
                             && a.PropertyId == request.PropertyId
@@ -59,14 +86,26 @@ namespace Aqar.API.Services
                 return "You already have a pending request for this property.";
             }
 
-            // 4. Create the appointment and save it
+            // 5. Exclusive time slot: no other active (Pending or Confirmed) booking on this property, date, and slot
+            var slotTaken = await _context.Appointments
+                .AnyAsync(a => a.PropertyId == request.PropertyId
+                            && a.PreferredDate == request.PreferredDate
+                            && a.TimeSlot == canonicalSlot
+                            && (a.AppointmentStatus == AppointmentStatus.Pending
+                             || a.AppointmentStatus == AppointmentStatus.Confirmed));
+            if (slotTaken)
+            {
+                return "This time slot is already booked. Please choose another time.";
+            }
+
+            // 6. Create the appointment and save it
             var appointment = new ViewingAppointment
             {
                 AppointmentId = Guid.NewGuid(),
                 ClientId = userId,
                 PropertyId = request.PropertyId,
                 PreferredDate = request.PreferredDate,
-                TimeSlot = request.TimeSlot,
+                TimeSlot = canonicalSlot,
                 Notes = request.Notes
             };
 
@@ -74,6 +113,20 @@ namespace Aqar.API.Services
             await _context.SaveChangesAsync();
 
             return null;
+        }
+
+        public async Task<List<string>> GetBookedSlotsAsync(Guid propertyId, DateOnly date)
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .Where(a => a.PropertyId == propertyId
+                         && a.PreferredDate == date
+                         && a.TimeSlot != null
+                         && (a.AppointmentStatus == AppointmentStatus.Pending
+                          || a.AppointmentStatus == AppointmentStatus.Confirmed))
+                .Select(a => a.TimeSlot!)
+                .Distinct()
+                .ToListAsync();
         }
 
         public async Task<AppointmentsPage> GetMineAsync(Guid userId, AppointmentFilterRequest filter)

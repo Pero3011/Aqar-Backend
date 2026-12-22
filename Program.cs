@@ -31,6 +31,7 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IPropertyService, PropertyService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 
