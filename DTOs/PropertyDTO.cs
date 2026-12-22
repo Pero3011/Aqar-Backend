@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Aqar.API.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace Aqar.API.DTOs
 {
@@ -14,18 +13,29 @@ namespace Aqar.API.DTOs
         [Required] int Bedrooms,
         [Required, Range(0.1,double.MaxValue,ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
         [Required] string ImgUrl,
-        PropertyStatus PropertyStatus
+        [Required, EnumDataType(typeof(PropertyStatus))] PropertyStatus PropertyStatus
     );
 
     public record PropertyResponse(
         [Required] Guid PropertyId,
-        [Required, MaxLength(150)] string Title
+        [Required, MaxLength(150)] string Title,
+        [Required] string Description,
+        [Required, MaxLength(100)] string City,
+        [Required, MaxLength(100)] string Neighborhood,
+        [Required] decimal MonthlyPrice,
+        [Required] int Bedrooms,
+        [Required, Range(0.1, double.MaxValue, ErrorMessage = "AreaSqm must be greater than 0.")] double AreaSqm,
+        [Required] string ImgUrl,
+        PropertyStatus PropertyStatus,
+        DateTime CreatedAt
     );
 
     public enum PropertyErrorType
     {
         Conflict,
-        Unauthorized
+        Unauthorized,
+        Not_Found,
+        BadRequest
     }
 
     public record PropertyResult(
@@ -41,5 +51,15 @@ namespace Aqar.API.DTOs
 
         public static PropertyResult Failure(string message, PropertyErrorType type) =>
             new(false, ErrorMessage: message, ErrorType: type);
+
+        // What the website can ask for. Everything is optional.
+        public class PropertyFilter
+        {
+            public string? City { get; set; }
+            public decimal? MinPrice { get; set; }
+            public decimal? MaxPrice { get; set; }
+            public int? Bedrooms { get; set; }
+            public string? Sort { get; set; }
+        }
     }
 }
