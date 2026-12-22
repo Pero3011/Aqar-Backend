@@ -18,9 +18,28 @@ namespace Aqar.API.Controllers
 
         [Authorize(Policy = "RequireAdmin")]
         [HttpGet("GetDashboardStats")]
-        public async Task<DashboardKpiStatsDto> GetDashboardStatsAsync()
+        public async Task<ActionResult<DashboardResultDto>> GetDashboardStatsAsync(
+            [FromQuery] DashboardDateModes kpiDateMode = DashboardDateModes.Month,
+            [FromQuery] DashboardDateModes graphDateMode = DashboardDateModes.HalfYear,
+            [FromQuery] DateOnly? referenceMonth = null,
+            [FromQuery] int viewingRequestsLimit = 5,
+            [FromQuery] int newlyListedLimit = 4,
+            [FromQuery] string regionLabel = "Cairo Metro",
+            CancellationToken ct = default)
         {
-            return await _dashboardService.GetKpiStatsAsync();
+            var kpiStats = await _dashboardService.GetKpiStatsAsync(kpiDateMode, referenceMonth, ct);
+            var graphStats = await _dashboardService.GetGraphStatsAsync(graphDateMode, referenceMonth, ct);
+            var recentViewingRequests = await _dashboardService.GetRecentViewingRequestsAsync(viewingRequestsLimit, ct);
+            var newlyListed = await _dashboardService.GetNewlyListingsAsync(newlyListedLimit, regionLabel, ct);
+
+            var result = new DashboardResultDto(
+                kpiStats,
+                graphStats,
+                recentViewingRequests,
+                newlyListed
+            );
+
+            return Ok(result);
         }
     }
 }

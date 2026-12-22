@@ -18,7 +18,16 @@ namespace Aqar.API.Services
             CancellationToken ct = default
         );
 
-        
+        Task<RecentViewingRequestsDto> GetRecentViewingRequestsAsync(
+            int limit = 5,
+            CancellationToken ct = default
+        );
+
+        Task<NewlyListedDto> GetNewlyListingsAsync(
+            int limit = 4,
+            string regionLabel = "Cairo Metro",
+            CancellationToken ct = default
+        );
     }
 
     public class DashboardService : IDashboardService
@@ -56,35 +65,43 @@ namespace Aqar.API.Services
                     anchorMonthStart.AddMonths(-1), anchorMonthStart)
             };
 
-            // Property counts
-            var activeListings = await _context.Properties.CountAsync(ct);
-            var rentedUnits = await _context.Properties.CountAsync(
-                p => p.PropertyStatus == PropertyStatus.Rented, ct);
-            var availableUnits = await _context.Properties.CountAsync(
-                p => p.PropertyStatus == PropertyStatus.Available, ct);
+            // Property counts & revenue
+            var propertyStats = await _context.Properties
+                .AsNoTracking()
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Total = g.Count(),
+                    Rented = g.Count(p => p.PropertyStatus == PropertyStatus.Rented),
+                    Available = g.Count(p => p.PropertyStatus == PropertyStatus.Available),
+                    PrevTotal = g.Count(p => p.CreatedAt < previousEnd),
+                    MonthlyRevenue = g.Where(p => p.PropertyStatus == PropertyStatus.Rented)
+                                      .Sum(p => (decimal?)p.MonthlyPrice) ?? 0m,
+                    PreviousRevenue = g.Where(p => p.PropertyStatus == PropertyStatus.Rented && p.CreatedAt < previousEnd)
+                                       .Sum(p => (decimal?)p.MonthlyPrice) ?? 0m
+                })
+                .FirstOrDefaultAsync(ct);
 
-            // Previous-period active listings for % change (swap CreatedAt if your entity uses another timestamp)
-            var prevActiveListings = await _context.Properties.CountAsync(
-                p => p.CreatedAt < currentEnd, ct);
-            var baselineListings = await _context.Properties.CountAsync(
-                p => p.CreatedAt < previousEnd, ct);
+            var activeListings = propertyStats?.Total ?? 0;
+            var rentedUnits = propertyStats?.Rented ?? 0;
+            var availableUnits = propertyStats?.Available ?? 0;
+            var prevActiveListings = propertyStats?.PrevTotal ?? 0;
+            var monthlyRevenue = propertyStats?.MonthlyRevenue ?? 0m;
+            var previousRevenue = propertyStats?.PreviousRevenue ?? 0m;
 
             // Appointments / viewings
-            var totalAppointments = await _context.Appointments.CountAsync(ct);
-            var pendingViewings = await _context.Appointments.CountAsync(
-                a => a.AppointmentStatus == AppointmentStatus.Pending, ct);
-            var needsReviewAppointments = await _context.Appointments.CountAsync(
-                a => a.AppointmentStatus == AppointmentStatus.Pending, ct);
+            var appointmentStats = await _context.Appointments
+                .AsNoTracking()
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Total = g.Count(),
+                    Pending = g.Count(a => a.AppointmentStatus == AppointmentStatus.Pending)
+                })
+                .FirstOrDefaultAsync(ct);
 
-            // Revenue (current vs previous window)
-            var monthlyRevenue = await _context.Properties
-                .Where(p => p.PropertyStatus == PropertyStatus.Rented)
-                .SumAsync(p => (decimal?)p.MonthlyPrice, ct) ?? 0m;
-
-
-            var previousRevenue = baselineListings > 0
-                ? monthlyRevenue * ((decimal)prevActiveListings / baselineListings)
-                : 0m;
+            var totalAppointments = appointmentStats?.Total ?? 0;
+            var pendingViewings = appointmentStats?.Pending ?? 0;
 
             var activeLeasesCount = rentedUnits;
 
@@ -96,13 +113,15 @@ namespace Aqar.API.Services
             var readyForViewingPct = activeListings > 0
                 ? Math.Round((decimal)availableUnits / activeListings * 100m, 1)
                 : 0m;
-            var needsReviewPct = pendingViewings > 0
-                ? Math.Round((decimal)needsReviewAppointments / pendingViewings * 100m, 1)
+            var needsReviewPct = totalAppointments > 0
+                ? Math.Round((decimal)pendingViewings / totalAppointments * 100m, 1)
                 : 0m;
             var revenueChangePct = CalcChangePercent(monthlyRevenue, previousRevenue);
 
+            var comparisonLabel = dateMode == DashboardDateModes.Month ? "Last Month" : "Previous Period";
+
             return new DashboardKpiStatsDto(
-                ActiveListings: new StatMetricDto(activeListings, listingsChangePct, "Last Month"),
+                ActiveListings: new StatMetricDto(activeListings, listingsChangePct, comparisonLabel),
                 RentedUnits: new StatMetricDto(rentedUnits, occupancyRate, "occupancy rate"),
                 AvailableUnits: new StatMetricDto(availableUnits, readyForViewingPct, "ready for viewing"),
                 PendingViewings: new StatMetricDto(pendingViewings, needsReviewPct, "Needs review"),
@@ -135,9 +154,20 @@ namespace Aqar.API.Services
             var rangeEnd = anchorMonthStart.AddMonths(1);
 
             // 1. Occupancy Mix
-            var totalUnits = await _context.Properties.CountAsync(ct);
-            var availableUnits = await _context.Properties.CountAsync(p => p.PropertyStatus == PropertyStatus.Available, ct);
-            var rentedUnits = await _context.Properties.CountAsync(p => p.PropertyStatus == PropertyStatus.Rented, ct);
+            var occupancy = await _context.Properties
+                .AsNoTracking()
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Total = g.Count(),
+                    Available = g.Count(p => p.PropertyStatus == PropertyStatus.Available),
+                    Rented = g.Count(p => p.PropertyStatus == PropertyStatus.Rented)
+                })
+                .FirstOrDefaultAsync(ct);
+
+            var totalUnits = occupancy?.Total ?? 0;
+            var availableUnits = occupancy?.Available ?? 0;
+            var rentedUnits = occupancy?.Rented ?? 0;
 
             var availablePct = totalUnits > 0 ? Math.Round((decimal)availableUnits / totalUnits * 100m, 1) : 0m;
             var rentedPct = totalUnits > 0 ? Math.Round((decimal)rentedUnits / totalUnits * 100m, 1) : 0m;
@@ -145,10 +175,22 @@ namespace Aqar.API.Services
             var occupancyMix = new OccupancyMixDto(totalUnits, availableUnits, rentedUnits, availablePct, rentedPct);
 
             // 2. Viewing Funnel
-            var totalDispatches = await _context.Appointments.CountAsync(ct);
-            var confirmed = await _context.Appointments.CountAsync(a => a.AppointmentStatus == AppointmentStatus.Confirmed, ct);
-            var pending = await _context.Appointments.CountAsync(a => a.AppointmentStatus == AppointmentStatus.Pending, ct);
-            var cancelled = await _context.Appointments.CountAsync(a => a.AppointmentStatus == AppointmentStatus.Cancelled, ct);
+            var funnel = await _context.Appointments
+                .AsNoTracking()
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Total = g.Count(),
+                    Confirmed = g.Count(a => a.AppointmentStatus == AppointmentStatus.Confirmed),
+                    Pending = g.Count(a => a.AppointmentStatus == AppointmentStatus.Pending),
+                    Cancelled = g.Count(a => a.AppointmentStatus == AppointmentStatus.Cancelled)
+                })
+                .FirstOrDefaultAsync(ct);
+
+            var totalDispatches = funnel?.Total ?? 0;
+            var confirmed = funnel?.Confirmed ?? 0;
+            var pending = funnel?.Pending ?? 0;
+            var cancelled = funnel?.Cancelled ?? 0;
 
             var conversionRate = totalDispatches > 0
                 ? Math.Round((decimal)confirmed / totalDispatches * 100m, 1)
@@ -156,10 +198,13 @@ namespace Aqar.API.Services
 
             var viewingFunnel = new ViewingFunnelDto(totalDispatches, confirmed, pending, cancelled, conversionRate);
 
-            // 3. Revenue Trend (grouped by year/month in SQL)
+            // 3. Revenue Trend (grouped by year/month in SQL within the requested range)
             var monthlyRows = await _context.Properties
-                .Where(p => p.PropertyStatus == PropertyStatus.Rented)
-                .GroupBy(p => new { p.CreatedAt.Year, p.CreatedAt.Month }) // replace with actual Lease/Invoice billing date if you have one
+                .AsNoTracking()
+                .Where(p => p.PropertyStatus == PropertyStatus.Rented
+                         && p.CreatedAt >= rangeStart
+                         && p.CreatedAt < rangeEnd)
+                .GroupBy(p => new { p.CreatedAt.Year, p.CreatedAt.Month })
                 .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(x => x.MonthlyPrice) })
                 .ToListAsync(ct);
 
@@ -184,12 +229,20 @@ namespace Aqar.API.Services
                 : Math.Round((latestAmount - startingAmount) / startingAmount * 100m, 1);
 
             var periodLabel = monthCount == 1 ? "Last 1 Mo" : $"Last {monthCount} Mos";
+            var periodSummaryLabel = dateMode switch
+            {
+                DashboardDateModes.Month => "1M Total",
+                DashboardDateModes.HalfYear => "H1 Total",
+                DashboardDateModes.Year => "1Y Total",
+                DashboardDateModes.TwoYears => "2Y Total",
+                _ => "Period Total"
+            };
             var revenueTrend = new RevenueTrendDto(
                 PeriodLabel: periodLabel,
                 StartingAmount: startingAmount,
                 LatestAmount: latestAmount,
                 PeriodChangePercent: periodChangePct,
-                PeriodSummaryLabel: "H1 Total",
+                PeriodSummaryLabel: periodSummaryLabel,
                 Points: points
             );
 
@@ -208,6 +261,139 @@ namespace Aqar.API.Services
             var territorySpread = new TerritorySpreadDto(5, topTerritories, highestDemandNote);
 
             return new DashboardGraphStatsDto(occupancyMix, viewingFunnel, revenueTrend, territorySpread);
+        }
+
+        public async Task<RecentViewingRequestsDto> GetRecentViewingRequestsAsync(
+            int limit = 5,
+            CancellationToken ct = default)
+        {
+            var safeLimit = Math.Clamp(limit, 1, 50);
+
+            var totalCount = await _context.Appointments.CountAsync(ct);
+
+            var actionRequiredCount = await _context.Appointments.CountAsync(
+                a => a.AppointmentStatus == AppointmentStatus.Pending, ct);
+
+            var rawItems = await _context.Appointments
+                .AsNoTracking()
+                .OrderByDescending(a => a.PreferredDate)
+                .ThenByDescending(a => a.CreatedAt)
+                .Take(safeLimit)
+                .Select(a => new
+                {
+                    a.AppointmentId,
+                    ClientName = a.Client.FullName,
+                    ClientEmail = a.Client.Email,
+                    a.PropertyId,
+                    PropertyTitle = a.Property.Title,
+                    a.Property.Neighborhood,
+                    a.Property.City,
+                    a.PreferredDate,
+                    a.TimeSlot,
+                    a.CreatedAt,
+                    a.AppointmentStatus
+                })
+                .ToListAsync(ct);
+
+            var items = rawItems.Select(a => new RecentViewingRequestsItemDto(
+                a.AppointmentId,
+                a.ClientName,
+                a.ClientEmail,
+                GetInitials(a.ClientName),
+                a.PropertyId,
+                a.PropertyTitle,
+                string.IsNullOrWhiteSpace(a.Neighborhood)
+                    ? a.City
+                    : $"{a.Neighborhood}, {a.City}",
+                a.PreferredDate,
+                TimeOnly.TryParse(a.TimeSlot, out var slotTime)
+                    ? slotTime
+                    : TimeOnly.FromDateTime(a.CreatedAt),
+                a.AppointmentStatus
+            )).ToList();
+
+            return new RecentViewingRequestsDto(
+                ActionRequiredCount: actionRequiredCount,
+                TotalCount: totalCount,
+                ShownCount: items.Count,
+                Items: items
+            );
+        }
+
+        public async Task<NewlyListedDto> GetNewlyListingsAsync(
+            int limit = 4,
+            string regionLabel = "Cairo Metro",
+            CancellationToken ct = default)
+        {
+            var safeLimit = Math.Clamp(limit, 1, 50);
+
+            var totalInventoryCount = await _context.Properties.CountAsync(ct);
+            var nowUtc = DateTimeOffset.UtcNow;
+
+            var rawItems = await _context.Properties
+                .AsNoTracking()
+                .OrderByDescending(p => p.CreatedAt)
+                .Take(safeLimit)
+                .Select(p => new
+                {
+                    p.PropertyId,
+                    p.Title,
+                    p.City,
+                    p.Neighborhood,
+                    p.Bedrooms,
+                    p.AreaSqm,
+                    p.MonthlyPrice,
+                    p.PropertyStatus,
+                    p.CreatedAt,
+                    p.ImgUrl
+                })
+                .ToListAsync(ct);
+
+            var items = rawItems.Select(p =>
+            {
+                var listedAt = new DateTimeOffset(DateTime.SpecifyKind(p.CreatedAt, DateTimeKind.Utc));
+                var elapsed = nowUtc - listedAt;
+                var relativeLabel = elapsed.TotalMinutes < 1
+                    ? "Just now"
+                    : elapsed.TotalHours < 1
+                        ? $"{(int)elapsed.TotalMinutes}m ago"
+                        : elapsed.TotalDays < 1
+                            ? $"{(int)elapsed.TotalHours}h ago"
+                            : $"{(int)elapsed.TotalDays}d ago";
+
+                return new NewlyListedItemDto(
+                    p.PropertyId,
+                    p.Title,
+                    string.IsNullOrWhiteSpace(p.Neighborhood)
+                        ? p.City
+                        : $"{p.Neighborhood}, {p.City}",
+                    p.Bedrooms,
+                    (int)Math.Round(p.AreaSqm),
+                    p.MonthlyPrice,
+                    "EGP",
+                    p.PropertyStatus,
+                    listedAt,
+                    relativeLabel,
+                    string.IsNullOrWhiteSpace(p.ImgUrl) ? null : p.ImgUrl
+                );
+            }).ToList();
+
+            return new NewlyListedDto(
+                RegionLabel: regionLabel,
+                TotalInventoryCount: totalInventoryCount,
+                Items: items
+            );
+        }
+
+        private static string GetInitials(string? fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName))
+                return string.Empty;
+
+            var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length == 1
+                ? parts[0][0].ToString().ToUpperInvariant()
+                : $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}";
         }
     }
 
