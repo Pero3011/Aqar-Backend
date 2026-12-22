@@ -28,11 +28,15 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 
+
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IPropertyService, PropertyService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 
+
+
+builder.Services.AddScoped<IInvService, InvService>();
 
 // Database configuration
 var connectionString = builder.Configuration
