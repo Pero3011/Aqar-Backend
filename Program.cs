@@ -24,7 +24,7 @@ builder.Services.AddScoped<IPropertyService, PropertyService>();
 
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
-
+builder.Services.AddScoped<IInvService, InvService>();
 // Database configuration
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
